@@ -245,36 +245,35 @@ function toggleCartDrawer(open) {
 }
 
 function switchView(viewName) {
+  const validViews = ['pos', 'inventory', 'akun'];
+  const nextView = validViews.includes(viewName) ? viewName : 'pos';
   document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
-  const target = document.getElementById('view-' + viewName);
+  const target = document.getElementById('view-' + nextView);
   if (target) target.classList.remove('hidden');
   const titles = {
-    dashboard: 'Dashboard',
     pos: 'Point of Sale (POS)',
     inventory: 'Monitoring Inventori',
-    logs: 'Log Pergerakan Stok',
-    transactions: 'Laporan Pendapatan',
     akun: 'Profil & Pengaturan'
   };
-  document.getElementById('topbar-title').innerText = titles[viewName] || 'Dashboard';
+  document.getElementById('topbar-title').innerText = titles[nextView] || 'Point of Sale (POS)';
   document.querySelectorAll('.fi-nav-item').forEach(btn => {
-    const active = btn.getAttribute('data-nav') === viewName;
+    const active = btn.getAttribute('data-nav') === nextView;
     btn.className = active ?
       'fi-nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold bg-gray-100 dark:bg-white/5 text-primary-600 dark:text-primary-400' :
       'fi-nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5';
   });
   document.querySelectorAll('.mobile-nav-item').forEach(btn => {
-    const active = btn.getAttribute('data-mobile-nav') === viewName;
+    const active = btn.getAttribute('data-mobile-nav') === nextView;
     btn.className = active ?
-      'mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-[11px] font-semibold text-primary-600 dark:text-primary-400' :
-      'mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-[11px] font-medium text-gray-500 dark:text-gray-400';
+      'mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-semibold text-primary-600 dark:text-primary-400' :
+      'mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium text-gray-500 dark:text-gray-400';
   });
   const accountBtn = document.getElementById('account-card');
   if (accountBtn) {
-    accountBtn.classList.toggle('ring-2', viewName === 'akun');
-    accountBtn.classList.toggle('ring-primary-500', viewName === 'akun');
+    accountBtn.classList.toggle('ring-2', nextView === 'akun');
+    accountBtn.classList.toggle('ring-primary-500', nextView === 'akun');
   }
-  sessionStorage.setItem('klikmart_active_view', viewName);
+  sessionStorage.setItem('klikmart_active_view', nextView);
   toggleMobileSidebar(false);
   toggleCartDrawer(false);
 }
@@ -287,8 +286,10 @@ function switchView(viewName) {
     return;
   }
   const saved = sessionStorage.getItem('klikmart_active_view');
-  if (saved && document.getElementById('view-' + saved)) {
+  if (saved && ['pos', 'inventory', 'akun'].includes(saved) && document.getElementById('view-' + saved)) {
     switchView(saved);
+  } else {
+    switchView('pos');
   }
   if (sessionStorage.getItem('klikmart_reopen_cart') === '1') {
     sessionStorage.removeItem('klikmart_reopen_cart');

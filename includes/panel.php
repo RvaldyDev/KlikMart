@@ -41,31 +41,9 @@ function catatLogStok(
     ]);
 }
 
-function ambilLogStok(PDO $pdo, int $limit = 100): array
-{
-    $stmt = $pdo->prepare(
-        'SELECT l.kode_produk AS kode,
-                l.nama_produk AS nama,
-                l.tipe,
-                l.perubahan,
-                l.stok_akhir,
-                l.keterangan,
-                DATE_FORMAT(l.created_at, "%d/%m %H:%i:%s") AS waktu
-         FROM log_stok l
-         ORDER BY l.id DESC
-         LIMIT :lim'
-    );
-    $stmt->bindValue(':lim', $limit, PDO::PARAM_INT);
-    $stmt->execute();
-
-    return $stmt->fetchAll();
-}
-
 function bangunDataPanel(Produk $produkModel, Transaksi $transaksiModel, ?PDO $pdo = null): array
 {
     $all = $produkModel->semua();
-    $riwayat = $transaksiModel->riwayat();
-    $hariIni = $transaksiModel->ringkasanHariIni();
 
     $totalUnits = 0;
     $totalAsset = 0.0;
@@ -106,12 +84,6 @@ function bangunDataPanel(Produk $produkModel, Transaksi $transaksiModel, ?PDO $p
         ];
     }
 
-    $grossRevenue = 0.0;
-    foreach ($riwayat as $row) {
-        $grossRevenue += (float) $row['total_harga'];
-    }
-    $totalTrx = count($riwayat);
-
     return [
         'timestamp' => date('H:i:s'),
         'items' => $items,
@@ -123,38 +95,8 @@ function bangunDataPanel(Produk $produkModel, Transaksi $transaksiModel, ?PDO $p
             'habis' => $habis,
             'alert_count' => $menipis + $habis,
             'total_asset_value' => $totalAsset,
-            'total_transactions' => $totalTrx,
         ],
-        'report' => [
-            'gross_revenue' => $grossRevenue,
-            'hari_ini_revenue' => $hariIni['pendapatan_hari_ini'],
-            'hari_ini_count' => $hariIni['total_transaksi'],
-            'total_transactions' => $totalTrx,
-            'avg_order_value' => $totalTrx > 0 ? ($grossRevenue / $totalTrx) : 0,
-        ],
-        'transactions' => $riwayat,
-        'logs' => $pdo !== null ? ambilLogStok($pdo) : [],
     ];
-}
-
-function eksporLaporanCsv(Transaksi $transaksiModel): void
-{
-    $riwayat = $transaksiModel->riwayat();
-    header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="laporan-klikmart-' . date('Ymd-His') . '.csv"');
-    $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBFsep=;\r\n");
-    fputcsv($out, ['No. Invoice', 'Waktu', 'Kasir', 'Metode Pembayaran', 'Total'], ';');
-    foreach ($riwayat as $trx) {
-        fputcsv($out, [
-            $trx['kode_transaksi'],
-            $trx['tanggal'],
-            $trx['nama_kasir'],
-            $trx['metode_pembayaran'] ?? 'Tunai',
-            $trx['total_harga'],
-        ], ';');
-    }
-    fclose($out);
 }
 
 function kirimJson(array $payload): void
@@ -173,11 +115,6 @@ function tanganiPermintaanHttp(Pengguna $user, PDO $pdo, Produk $produkModel, Tr
 {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $api = $_GET['api'] ?? '';
-
-    if ($method === 'GET' && $api === 'export_report_csv') {
-        eksporLaporanCsv($transaksiModel);
-        exit;
-    }
 
     if ($method === 'GET' && $api === 'realtime_state') {
         kirimJson(bangunDataPanel($produkModel, $transaksiModel, $pdo));

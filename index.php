@@ -12,9 +12,9 @@ require_once __DIR__ . '/includes/gambar.php';
 require_once __DIR__ . '/includes/panel.php';
 
 $user = requireLogin();
-$pdo = (new Database())->getConnection();
-$produkModel = new Produk($pdo);
-$transaksiModel = new Transaksi($pdo, $user);
+$pdo = (new \Database())->getConnection();
+$produkModel = new \Produk($pdo);
+$transaksiModel = new \Transaksi($pdo, $user);
 
 siapkanSesiKasir();
 tanganiPermintaanHttp($user, $pdo, $produkModel, $transaksiModel);
@@ -221,24 +221,11 @@ $showReceiptOnLoad = isset($_GET['receipt']) && $lastReceipt !== null;
         <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Operasional Kasir</p>
         <ul class="space-y-1">
           <li>
-            <button onclick="switchView('dashboard')" data-nav="dashboard" class="fi-nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5">
-              <span class="flex items-center gap-3"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard</span></span>
-            </button>
-          </li>
-          <li>
             <button onclick="switchView('pos')" data-nav="pos" class="fi-nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold bg-gray-100 dark:bg-white/5 text-primary-600 dark:text-primary-400">
               <span class="flex items-center gap-3"><i data-lucide="shopping-bag" class="w-4 h-4"></i><span>Point of Sale (POS)</span></span>
               <span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-primary-50 text-primary-700 dark:bg-primary-400/10 dark:text-primary-400"><?= count($cart) ?></span>
             </button>
           </li>
-          <?php if ($user->bolehLihatLaporan()): ?>
-            <li>
-              <button onclick="switchView('transactions')" data-nav="transactions" class="fi-nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5">
-                <span class="flex items-center gap-3"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Laporan Pendapatan</span></span>
-                <span id="nav-trx-badge" class="px-2 py-0.5 text-xs font-semibold rounded-md bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300"><?= $realtimeData['summary']['total_transactions'] ?></span>
-              </button>
-            </li>
-          <?php endif; ?>
         </ul>
       </div>
 
@@ -249,11 +236,6 @@ $showReceiptOnLoad = isset($_GET['receipt']) && $lastReceipt !== null;
             <button onclick="switchView('inventory')" data-nav="inventory" class="fi-nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5">
               <span class="flex items-center gap-3"><i data-lucide="boxes" class="w-4 h-4"></i><span>Monitoring Inventori</span></span>
               <span id="nav-alert-badge" class="<?= $realtimeData['summary']['alert_count'] > 0 ? '' : 'hidden' ?> px-2 py-0.5 text-xs font-semibold rounded-md bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20 dark:bg-rose-400/10 dark:text-rose-400"><?= $realtimeData['summary']['alert_count'] ?></span>
-            </button>
-          </li>
-          <li>
-            <button onclick="switchView('logs')" data-nav="logs" class="fi-nav-item w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5">
-              <span class="flex items-center gap-3"><i data-lucide="activity" class="w-4 h-4"></i><span>Log Pergerakan Stok</span></span>
             </button>
           </li>
         </ul>
@@ -319,104 +301,6 @@ $showReceiptOnLoad = isset($_GET['receipt']) && $lastReceipt !== null;
     <?php endif; ?>
 
     <div class="flex-1 overflow-hidden relative flex">
-      <!-- VIEW 0: DASHBOARD MODERN -->
-      <div id="view-dashboard" class="view-panel hidden flex-1 overflow-y-auto p-4 lg:p-8 space-y-6">
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-900 via-gray-900 to-amber-950 text-white p-6 lg:p-8 shadow-lg ring-1 ring-white/10">
-          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div class="max-w-xl space-y-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary-500/20 text-primary-300 ring-1 ring-primary-400/30">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> UMKM Toko Ritel Modern
-              </span>
-              <h1 class="text-2xl lg:text-3xl font-extrabold tracking-tight">Selamat Datang di KlikMart</h1>
-              <p class="text-sm text-gray-300">Kelola transaksi kasir lebih cepat, pantau stok produk secara real-time, dan analisis omzet toko dalam satu panel terpadu.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 shrink-0">
-              <button type="button" onclick="switchView('pos')" class="px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-400 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
-                <i data-lucide="shopping-bag" class="w-4 h-4"></i><span>Mulai Transaksi POS</span>
-              </button>
-              <button type="button" onclick="switchView('inventory')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold ring-1 ring-white/20 flex items-center gap-2 transition">
-                <i data-lucide="boxes" class="w-4 h-4"></i><span>Cek Inventori</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white dark:bg-gray-900 rounded-xl p-5 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Pendapatan Hari Ini</span>
-              <div class="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-400/10 text-primary-600 dark:text-primary-400 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></div>
-            </div>
-            <p class="text-2xl font-bold text-primary-600 dark:text-primary-400 mt-2 font-mono"><?= e(formatRupiah($realtimeData['report']['hari_ini_revenue'])) ?></p>
-          </div>
-          <div class="bg-white dark:bg-gray-900 rounded-xl p-5 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Transaksi Hari Ini</span>
-              <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></div>
-            </div>
-            <p class="text-2xl font-bold mt-2 font-mono"><?= $realtimeData['report']['hari_ini_count'] ?></p>
-          </div>
-          <div class="bg-white dark:bg-gray-900 rounded-xl p-5 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Produk Stok Menipis</span>
-              <div class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-400/10 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i data-lucide="alert-triangle" class="w-4 h-4"></i></div>
-            </div>
-            <p class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-2 font-mono"><?= $realtimeData['summary']['alert_count'] ?></p>
-          </div>
-          <div class="bg-white dark:bg-gray-900 rounded-xl p-5 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Total Produk Aktif</span>
-              <div class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-400/10 text-sky-600 dark:text-sky-400 flex items-center justify-center"><i data-lucide="package" class="w-4 h-4"></i></div>
-            </div>
-            <p class="text-2xl font-bold mt-2 font-mono"><?= $realtimeData['summary']['total_sku'] ?></p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="bg-white dark:bg-gray-900 rounded-xl ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-semibold text-sm">Produk Unggulan Toko</h3>
-              <button type="button" onclick="switchView('pos')" class="text-xs font-semibold text-primary-600 hover:underline">Lihat Katalog</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <?php foreach (array_slice($realtimeData['items'], 0, 4) as $feat): ?>
-                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.03] ring-1 ring-gray-950/5 dark:ring-white/10">
-                  <img src="<?= e(getProductImage($feat['kode'], $feat['kategori'])) ?>" alt="<?= e($feat['nama']) ?>" class="w-11 h-11 rounded-lg object-contain bg-white dark:bg-gray-800 p-0.5 ring-1 ring-gray-950/10 dark:ring-white/10 shrink-0" loading="lazy">
-                  <div class="min-w-0">
-                    <p class="text-xs font-semibold truncate"><?= e($feat['nama']) ?></p>
-                    <p class="font-mono text-[11px] font-bold text-primary-600 dark:text-primary-400"><?= e(formatRupiah($feat['harga'])) ?></p>
-                  </div>
-                </div>
-              <?php endforeach; ?>
-            </div>
-          </div>
-
-          <div class="bg-white dark:bg-gray-900 rounded-xl ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-semibold text-sm">Peringatan Stok Minimum</h3>
-              <button type="button" onclick="switchView('inventory')" class="text-xs font-semibold text-primary-600 hover:underline">Kelola Stok</button>
-            </div>
-            <div class="space-y-2">
-              <?php
-              $alerts = array_values(array_filter($realtimeData['items'], static fn($x) => $x['status'] !== 'aman'));
-              ?>
-              <?php if (empty($alerts)): ?>
-                <p class="text-xs text-emerald-600 py-4 text-center">Semua stok produk dalam kondisi aman.</p>
-              <?php else: ?>
-                <?php foreach (array_slice($alerts, 0, 4) as $al): ?>
-                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.03] ring-1 ring-gray-950/5 dark:ring-white/10 text-xs">
-                    <span class="font-medium truncate"><?= e($al['nama']) ?></span>
-                    <span class="font-mono font-semibold px-2 py-0.5 rounded <?= $al['status'] === 'habis' ? 'bg-rose-50 text-rose-700 dark:bg-rose-400/10 dark:text-rose-400' : 'bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-400' ?>">
-                      Sisa: <?= $al['stok'] ?> <?= e($al['satuan']) ?>
-                    </span>
-                  </div>
-                <?php endforeach; ?>
-              <?php endif; ?>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- VIEW 1: POS -->
       <?php $totalCartQty = array_sum(array_column($cart, 'jumlah')); ?>
       <div id="view-pos" class="view-panel flex-1 flex flex-col lg:flex-row overflow-hidden relative">
@@ -663,124 +547,6 @@ $showReceiptOnLoad = isset($_GET['receipt']) && $lastReceipt !== null;
         </div>
       </div>
 
-      <!-- VIEW 3: LOGS -->
-      <div id="view-logs" class="view-panel hidden flex-1 overflow-y-auto p-4 lg:p-8 space-y-5 sm:space-y-6">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-950 dark:text-white">Log Pergerakan Stok</h1>
-          <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">Audit trail real-time untuk setiap penjualan POS dan restock.</p>
-        </div>
-        <div class="bg-white dark:bg-gray-900 rounded-xl ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[600px]">
-              <thead>
-                <tr class="bg-gray-50 dark:bg-white/5 border-b border-gray-200 dark:border-white/10 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  <th class="px-4 py-3">Waktu</th>
-                  <th class="px-4 py-3">SKU</th>
-                  <th class="px-4 py-3">Produk</th>
-                  <th class="px-4 py-3">Tipe</th>
-                  <th class="px-4 py-3 text-right">Perubahan</th>
-                  <th class="px-4 py-3">Keterangan</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-gray-200 dark:divide-white/5 text-sm">
-                <?php if (empty($realtimeData['logs'])): ?>
-                  <tr>
-                    <td colspan="6" class="px-4 py-10 text-center text-xs text-gray-500 dark:text-gray-400">Belum ada log pergerakan stok.</td>
-                  </tr>
-                <?php else: ?>
-                  <?php foreach ($realtimeData['logs'] as $lg): ?>
-                    <?php
-                    $isPositive = in_array($lg['tipe'], ['RESTOCK', 'STOK_AWAL'], true) || ($lg['tipe'] === 'PENYESUAIAN' && $lg['perubahan'] > 0);
-                    $typeBadge = match ($lg['tipe']) {
-                      'RESTOCK', 'STOK_AWAL' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/30',
-                      'PENYESUAIAN' => 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-400/10 dark:text-amber-400 dark:ring-amber-400/30',
-                      default => 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-400/10 dark:text-rose-400 dark:ring-rose-400/30',
-                    };
-                    $deltaColor = $lg['perubahan'] > 0 ? 'text-emerald-600 dark:text-emerald-400' : ($lg['perubahan'] < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-gray-500 dark:text-gray-400');
-                    ?>
-                    <tr class="hover:bg-gray-50/80 dark:hover:bg-white/[0.02] transition">
-                      <td class="px-4 py-3 font-mono text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap"><?= e($lg['waktu']) ?></td>
-                      <td class="px-4 py-3 font-mono text-xs font-semibold whitespace-nowrap"><?= e($lg['kode']) ?></td>
-                      <td class="px-4 py-3 text-xs font-medium text-gray-950 dark:text-white"><?= e($lg['nama']) ?></td>
-                      <td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ring-1 ring-inset <?= $typeBadge ?>"><?= e($lg['tipe']) ?></span></td>
-                      <td class="px-4 py-3 text-right font-mono text-xs font-bold whitespace-nowrap <?= $deltaColor ?>"><?= $lg['perubahan'] > 0 ? '+' . $lg['perubahan'] : $lg['perubahan'] ?></td>
-                      <td class="px-4 py-3 text-xs text-gray-500 dark:text-gray-400"><?= e($lg['keterangan']) ?></td>
-                    </tr>
-                  <?php endforeach; ?>
-                <?php endif; ?>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- VIEW 4: TRANSACTIONS -->
-      <div id="view-transactions" class="view-panel hidden flex-1 overflow-y-auto p-4 lg:p-8 space-y-5 sm:space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-950 dark:text-white">Rekap Laporan Pendapatan</h1>
-            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">Ringkasan omzet dan riwayat transaksi toko ritel.</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <a href="index.php?api=export_report_csv" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 ring-1 ring-gray-950/10 dark:ring-white/15 hover:bg-gray-50 dark:hover:bg-white/5 shadow-xs flex items-center gap-1.5 transition">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export CSV</span>
-            </a>
-            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-primary-600 hover:bg-primary-500 text-white shadow-xs flex items-center gap-1.5 transition">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>Cetak</span>
-            </button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
-          <div class="bg-white dark:bg-gray-900 rounded-xl p-5 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Total Pendapatan</span>
-              <div class="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-400/10 text-primary-600 dark:text-primary-400 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></div>
-            </div>
-            <p class="text-2xl font-bold text-primary-600 dark:text-primary-400 mt-2 font-mono"><?= e(formatRupiah($realtimeData['report']['gross_revenue'])) ?></p>
-          </div>
-          <div class="bg-white dark:bg-gray-900 rounded-xl p-5 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Total Transaksi</span>
-              <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></div>
-            </div>
-            <p class="text-2xl font-bold mt-2 font-mono"><?= $realtimeData['report']['total_transactions'] ?></p>
-          </div>
-          <div class="bg-white dark:bg-gray-900 rounded-xl p-5 ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Rata-rata Transaksi</span>
-              <div class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-400/10 text-sky-600 dark:text-sky-400 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
-            </div>
-            <p class="text-2xl font-bold text-sky-600 dark:text-sky-400 mt-2 font-mono"><?= e(formatRupiah($realtimeData['report']['avg_order_value'])) ?></p>
-          </div>
-        </div>
-        <div class="bg-white dark:bg-gray-900 rounded-xl ring-1 ring-gray-950/5 dark:ring-white/10 shadow-xs overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[520px]">
-              <thead>
-                <tr class="bg-gray-50 dark:bg-white/5 border-b border-gray-200 dark:border-white/10 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  <th class="px-4 py-3">No. Invoice</th>
-                  <th class="px-4 py-3">Waktu</th>
-                  <th class="px-4 py-3">Kasir</th>
-                  <th class="px-4 py-3">Metode</th>
-                  <th class="px-4 py-3 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-gray-200 dark:divide-white/5 text-sm">
-                <?php foreach ($realtimeData['transactions'] as $trx): ?>
-                  <tr class="hover:bg-gray-50/80 dark:hover:bg-white/[0.02] transition">
-                    <td class="px-4 py-3 font-mono text-xs font-semibold text-primary-600 dark:text-primary-400 whitespace-nowrap"><?= e($trx['kode_transaksi']) ?></td>
-                    <td class="px-4 py-3 font-mono text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap"><?= e($trx['tanggal']) ?></td>
-                    <td class="px-4 py-3 text-xs text-gray-700 dark:text-gray-300 whitespace-nowrap"><?= e($trx['nama_kasir']) ?></td>
-                    <td class="px-4 py-3 text-xs whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300"><?= e($trx['metode_pembayaran'] ?? 'Tunai') ?></span></td>
-                    <td class="px-4 py-3 text-right font-mono text-xs font-bold text-gray-950 dark:text-white whitespace-nowrap"><?= e(formatRupiah((float) $trx['total_harga'])) ?></td>
-                  </tr>
-                <?php endforeach; ?>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
       <!-- VIEW 5: PROFIL & PENGATURAN -->
       <div id="view-akun" class="view-panel hidden flex-1 overflow-y-auto p-4 lg:p-8 space-y-5 sm:space-y-6">
         <div>
@@ -815,12 +581,8 @@ $showReceiptOnLoad = isset($_GET['receipt']) && $lastReceipt !== null;
               <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Kelola Produk</dt>
               <dd class="mt-0.5 font-semibold"><?= $user->bolehKelolaProduk() ? 'Diizinkan' : 'Tidak diizinkan' ?></dd>
             </div>
-            <div class="rounded-xl bg-gray-50 dark:bg-white/[0.03] ring-1 ring-gray-950/5 dark:ring-white/10 px-3 py-2.5">
-              <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Laporan Pendapatan</dt>
-              <dd class="mt-0.5 font-semibold"><?= $user->bolehLihatLaporan() ? 'Diizinkan' : 'Tidak diizinkan' ?></dd>
-            </div>
             <?php if ($profil['created_at'] !== ''): ?>
-              <div class="rounded-xl bg-gray-50 dark:bg-white/[0.03] ring-1 ring-gray-950/5 dark:ring-white/10 px-3 py-2.5 sm:col-span-2">
+              <div class="rounded-xl bg-gray-50 dark:bg-white/[0.03] ring-1 ring-gray-950/5 dark:ring-white/10 px-3 py-2.5">
                 <dt class="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Bergabung</dt>
                 <dd class="mt-0.5 font-mono font-semibold"><?= e($profil['created_at']) ?></dd>
               </div>
@@ -884,11 +646,7 @@ $showReceiptOnLoad = isset($_GET['receipt']) && $lastReceipt !== null;
 
     <!-- MOBILE BOTTOM NAVIGATION BAR -->
     <nav id="mobile-bottom-nav" class="lg:hidden shrink-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-white/10 px-2 pt-1.5 pb-safe flex items-center justify-around z-30">
-      <button type="button" onclick="switchView('dashboard')" data-mobile-nav="dashboard" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-[11px] font-medium text-gray-500 dark:text-gray-400">
-        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-        <span>Dashboard</span>
-      </button>
-      <button type="button" onclick="switchView('pos')" data-mobile-nav="pos" class="mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-[11px] font-semibold text-primary-600 dark:text-primary-400">
+      <button type="button" onclick="switchView('pos')" data-mobile-nav="pos" class="mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-semibold text-primary-600 dark:text-primary-400">
         <div class="relative">
           <i data-lucide="shopping-bag" class="w-5 h-5"></i>
           <?php if ($totalCartQty > 0): ?>
@@ -897,7 +655,7 @@ $showReceiptOnLoad = isset($_GET['receipt']) && $lastReceipt !== null;
         </div>
         <span>Kasir</span>
       </button>
-      <button type="button" onclick="switchView('inventory')" data-mobile-nav="inventory" class="mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-[11px] font-medium text-gray-500 dark:text-gray-400">
+      <button type="button" onclick="switchView('inventory')" data-mobile-nav="inventory" class="mobile-nav-item relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium text-gray-500 dark:text-gray-400">
         <div class="relative">
           <i data-lucide="boxes" class="w-5 h-5"></i>
           <?php if ($realtimeData['summary']['alert_count'] > 0): ?>
@@ -906,18 +664,11 @@ $showReceiptOnLoad = isset($_GET['receipt']) && $lastReceipt !== null;
         </div>
         <span>Stok</span>
       </button>
-      <?php if ($user->bolehLihatLaporan()): ?>
-        <button type="button" onclick="switchView('transactions')" data-mobile-nav="transactions" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-[11px] font-medium text-gray-500 dark:text-gray-400">
-          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-          <span>Laporan</span>
-        </button>
-      <?php else: ?>
-        <button type="button" onclick="switchView('logs')" data-mobile-nav="logs" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-[11px] font-medium text-gray-500 dark:text-gray-400">
-          <i data-lucide="activity" class="w-5 h-5"></i>
-          <span>Log</span>
-        </button>
-      <?php endif; ?>
-      <button type="button" onclick="toggleMobileSidebar(true)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-xl text-[11px] font-medium text-gray-500 dark:text-gray-400">
+      <button type="button" onclick="switchView('akun')" data-mobile-nav="akun" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium text-gray-500 dark:text-gray-400">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span>Akun</span>
+      </button>
+      <button type="button" onclick="toggleMobileSidebar(true)" class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-3 rounded-xl text-[11px] font-medium text-gray-500 dark:text-gray-400">
         <i data-lucide="menu" class="w-5 h-5"></i>
         <span>Menu</span>
       </button>
