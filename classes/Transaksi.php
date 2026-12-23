@@ -12,10 +12,10 @@ require_once __DIR__ . '/Pengguna.php';
 final class Transaksi
 {
     private PDO $pdo;
-    private ?Pengguna $operator;
+    private ?\Pengguna $operator;
     public static array $lifecycleLogs = [];
 
-    public function __construct(PDO $pdo, ?Pengguna $operator = null)
+    public function __construct(PDO $pdo, ?\Pengguna $operator = null)
     {
         $this->pdo = $pdo;
         $this->operator = $operator;
